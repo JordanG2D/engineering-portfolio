@@ -1,2 +1,16 @@
-# engineering-portfolio
-Curated engineering portfolio demonstrating systems architecture, infrastructure automation, container engineering, distributed systems and reproducible software qualification.
+# Joshua Jordan | Engineering Portfolio
+
+Founder and systems architect at Gen 2 Dynamics. My work covers distributed workflows, infrastructure automation, and the qualification of software that needs to recover predictably from failure.
+
+| Project | Engineering focus | Evidence |
+| --- | --- | --- |
+| [Durable Policy Workflow](projects/durable-policy-workflow.md) | Compare a PostgreSQL transactional outbox with Temporal under the same fault scenarios. | Public source, scenario suite and passing CI |
+| [AWS Deployment Qualification](projects/aws-deployment-qualification.md) | Deploy a disposable serverless workflow, test replay and queue failure, and verify teardown. | Public Actions runs, CloudWatch captures and recovery record |
+| [Crystal](projects/crystal-qualification.md) | Verify the packaged paper-execution candidate against contradictory state and runtime failures. | Sanitized offline qualification and dormant import summary |
+| [Nexus](projects/nexus-governance.md) | Take a scoped research approval through real provider backtests, review and evidence replay. | Sanitized live execution and offline packet summary |
+
+Start with [Durable Policy Workflow](projects/durable-policy-workflow.md) for code and tests or [AWS Deployment Qualification](projects/aws-deployment-qualification.md) for a deployment investigation that includes both the passing smoke test and the teardown failure.
+
+[Competency matrix](COMPETENCIES.md) · [Qualification evidence](evidence/README.md) · [Maintenance standards](MAINTENANCE.md) · [Proposed Platform Automation Lab](commissions/platform-automation-lab.md)
+
+Each case study identifies my contribution, AI-assisted work, the evidence supporting the result, and the limits of that evidence.
