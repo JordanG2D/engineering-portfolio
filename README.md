@@ -6,7 +6,7 @@ Founder and systems architect at Gen 2 Dynamics. My work covers distributed work
 | --- | --- | --- |
 | [Durable Policy Workflow](projects/durable-policy-workflow.md) | Compare a PostgreSQL transactional outbox with Temporal under the same fault scenarios. | Public source, scenario suite and passing CI |
 | [AWS Deployment Qualification](projects/aws-deployment-qualification.md) | Deploy a disposable serverless workflow, test replay and queue failure, and verify teardown. | Public Actions runs, CloudWatch captures and recovery record |
-| [Crystal](projects/crystal-qualification.md) | Verify the packaged paper-execution candidate against contradictory state and runtime failures. | Sanitized offline qualification and dormant import summary |
+| [Crystal](projects/crystal-qualification.md) | Qualify a recoverable OCI image and a separate manual paper-execution candidate. | 329-test rebuild replay and six targeted packaged regressions |
 | [Nexus](projects/nexus-governance.md) | Take a scoped research approval through real provider backtests, review and evidence replay. | Sanitized live execution and offline packet summary |
 
 Start with [Durable Policy Workflow](projects/durable-policy-workflow.md) for code and tests or [AWS Deployment Qualification](projects/aws-deployment-qualification.md) for a deployment investigation that includes both the passing smoke test and the teardown failure.

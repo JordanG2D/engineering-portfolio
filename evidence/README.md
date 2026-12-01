@@ -20,6 +20,20 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 
 [Crystal case study](../projects/crystal-qualification.md)
 
+## Crystal reproducible container qualification
+
+| Field | Observation |
+| --- | --- |
+| Original baseline | 189 selected regression tests passed against the original verified baseline image |
+| Expanded candidate | 329 passed, zero skipped. The suite retained all 189 baseline tests and added 77 boundary checks and 63 paired runtime cases |
+| Independent recovery | Fresh private checkout and 17 freshly downloaded pinned public artifacts. The recovery followed the locked manual recipe with verified inputs and without creator source or build caches |
+| Rebuild identity | OCI image identity, archive bytes and root filesystem inventory hash matched the original candidate |
+| Recovery replay | 329 passed, zero skipped. All 987 pytest phase results matched |
+| Linux boundary | Recovered root filesystem executed on the same host under network syscall restrictions, read-only source and tools, a sanitized environment and disposable state |
+| Limits | The qualification covered the recovered filesystem. OCI engine execution, a deployed service and live provider, account and feed behavior were outside the scope. The private inputs and receipts are retained internally |
+
+[Crystal case study](../projects/crystal-qualification.md#reproducible-container-qualification)
+
 ## Nexus live demonstration and offline replay
 
 | Field | Observation |
