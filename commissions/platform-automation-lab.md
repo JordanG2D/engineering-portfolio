@@ -1,6 +1,8 @@
-# Proposed Commission | Platform Automation Lab
+# Commission | Platform Automation Lab
 
-**Status:** Proposed. Implementation and qualification are future work in a separate repository.
+**Status:** Authorized and implemented; integrated hosted lab qualification passed December 1, 2026. See the [case study](../projects/platform-automation-lab.md) and [qualification evidence](../evidence/README.md#platform-automation-lab-integrated-qualification). Founder hands-on exercises remain unqualified.
+
+The original commission requirements below are retained as historical acceptance criteria, not individual experience claims.
 
 ## Objective
 
@@ -23,4 +25,4 @@ Use a small, synthetic workload derived from the public Durable Policy Workflow 
 4. A deliberately unhealthy rollout is detected and the last known-good digest is restored. A repeat smoke test records service recovery.
 5. The evidence packet identifies source and image revisions, tool versions, assumptions, observed results, any manual interventions and teardown disposition.
 
-Deliver a repository, deployment and automation definitions, an operator runbook, and an evidence packet. Joshua's future exercise is to run the rollout and rollback and explain the permission and recovery choices.
+The original deliverables were a repository, deployment and automation definitions, an operator runbook, and an evidence packet. Joshua’s future exercise remains to personally run the rollout and rollback and explain the permission and recovery choices. No production or dedicated Proxmox qualification is claimed.
