@@ -1,12 +1,28 @@
 # Qualification Evidence
 
-Each record identifies the tested subject, boundary, observation and limits. Public artifacts support direct inspection. Crystal and Nexus entries are editorial summaries of reviewed private records. A reader can inspect the summaries here, while reproducing the underlying results requires the private source and receipts.
+Each record identifies the tested subject, boundary, observation and limits. Public artifacts support direct inspection. Crystal, Nexus and K3s entries are editorial summaries of reviewed private records. A reader can inspect the summaries here, while reproducing the underlying results requires the private source and receipts.
 
 | Public subject | Evidence | Supported claim |
 | --- | --- | --- |
 | Durable Policy Workflow | [Pinned source](https://github.com/JordanG2D/durable-policy-workflow/tree/5b45b36b62f98b12cd91cbbf7315299b40b74551) and [five-job CI run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43368582541) at documentation head `7a963f525452200880826336ac967353e0dc9689` | Recorded tests and Compose smoke passed within the supplied environments |
 | AWS deployment | [First run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43336057606), [second run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43348718597), [recovery record](https://github.com/JordanG2D/durable-policy-workflow/pull/8) and [alarm capture](https://github.com/JordanG2D/durable-policy-workflow/blob/5b45b36b62f98b12cd91cbbf7315299b40b74551/docs/evidence/aws-run-43348718597-dlq-alarm.jpg) | Live smoke passed. Automated teardown failed. Runtime teardown was verified after manual recovery |
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
+
+## Single-node K3s
+
+These dated summaries cover linked attempts. The source, raw logs and infrastructure records remain private.
+
+| Check | Recorded observation |
+| --- | --- |
+| K3s-01 · December 12, 2026 | **PASS WITH CORRECTIONS**. Earlier attempts stopped at swap and node registration checks. Cold startup missed 150 seconds and was never repeated cold. A cached probe passed. The first security specimen was invalid. The corrected specimen reached admission and was denied. |
+| Baseline and recovery | Service discovery, replica scaling and same-node volume reuse succeeded. The scoped identity received five expected HTTP 403 responses. A separate observer verified access before and after. A fresh direct administrator login after the final run was not recorded. |
+| K3s-02 · December 16, 2026 | **PASS WITH CORRECTIONS**. A duplicated command argument, a rejected Pod priority and a delay between policy validation and enforcement stopped earlier attempts. The corrected sequence checked actual admission before granting access. |
+| Network isolation | The timeout-only check missed explicit refusals. With matched controls, 12 allowed attempts returned the expected payload and six denied attempts returned refusals. All seven network Jobs and their Pods were gone in 53.517 seconds against a 110-second limit. |
+| Compute and replay | Preflight overwrote a Job digest lookup before the first submission. Review found a second name collision with the sampling function. Renaming both variables preserved the checks. Two runs produced identical shard and aggregate bytes, with at most two Jobs active together. |
+| Failure and cleanup | A deliberate exit 42 preserved diagnostics. Incomplete input produced no aggregate Job. The first final cleanup prompt expired before execution. After verifying this, the team resumed with fresh authentication. No workload rerun was needed. |
+| Final state | Temporary access, workload objects and the temporary priority class were removed. The namespace and default-deny policy were retained by design. All seven baseline comparisons matched and the service was active. |
+
+[Case study and matched observations](../projects/single-node-k3s.md)
 
 ## Platform Automation Lab integrated qualification
 
