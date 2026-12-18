@@ -34,4 +34,8 @@ Joshua Jordan, founder and systems architect at Gen 2 Dynamics, set the isolatio
 
 An earlier [Codex worktree report](https://github.com/openai/codex/issues/43516#issuecomment-5852317530) observed an error move from `.git` to `.agents` inside a protected ancestor. Our case starts with a real Git repository on an externally read-only mount. The tests address command startup. They establish no result about writes from a payload, model behavior or production isolation.
 
+## Upstream report
+
+Submitted to OpenAI Codex maintainers as [issue #69241](https://github.com/openai/codex/issues/69241) on December 18, 2026. The report links the pinned G2D reproduction scripts and qualification evidence. It was open at submission; no accepted upstream correction or maintainer resolution is claimed here.
+
 [Run the experiment](../reproductions/codex-read-only/README.md) · [Qualification evidence](../evidence/README.md#codex-on-read-only-git-mounts) · [Portfolio](../README.md)

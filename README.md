@@ -14,6 +14,23 @@ Founder and systems architect at Gen 2 Dynamics. My work covers distributed work
 
 Start with [Durable Policy Workflow](projects/durable-policy-workflow.md) for code and tests or [AWS Deployment Qualification](projects/aws-deployment-qualification.md) for a deployment investigation that includes both the passing smoke test and the teardown failure.
 
+## Open-source contributions
+
+External-project contributions are tracked separately from G2D's own public engineering projects. Each entry identifies what we contributed, the evidence, and the upstream disposition.
+
+| External project | G2D contribution | Evidence and upstream status |
+| --- | --- | --- |
+| [OpenAI Codex](https://github.com/openai/codex) | Reproduced a Linux `:workspace` sandbox startup failure on an externally read-only Git mount. Isolated the effect of each missing protected directory and reproduced it in a separate clean guest. | [Case study](projects/codex-read-only-workspace.md) · [Reproduction scripts](reproductions/codex-read-only/README.md) · [Qualification evidence](evidence/README.md#codex-on-read-only-git-mounts) · [Upstream issue #69241](https://github.com/openai/codex/issues/69241) (reported December 18, 2026; open at publication, see the issue for current status) |
+
+Investigation credited to Joshua Jordan and Gen 2 Dynamics, with AI-assisted implementation and verification. A submitted finding is not an accepted upstream fix.
+
+## Licensing and reuse
+
+This portfolio has no repository-wide open-source license. Portfolio presentation, case studies, recordings and G2D branding retain their existing copyright and are not granted a blanket reuse license.
+
+- Published source in linked repositories is governed by each repository's own stated license, for example the [Durable Policy Workflow MIT license](https://github.com/JordanG2D/durable-policy-workflow/blob/main/LICENSE). Public visibility alone does not establish an open-source license.
+- The Codex reproduction kit's [MIT license](reproductions/codex-read-only/LICENSE) applies only to the three Python test scripts identified in its [reproduction guide](reproductions/codex-read-only/README.md).
+
 [Competency matrix](COMPETENCIES.md) · [Qualification evidence](evidence/README.md) · [Maintenance standards](MAINTENANCE.md) · [Platform Automation Lab commission](commissions/platform-automation-lab.md)
 
 Each case study identifies my contribution, AI-assisted work, the evidence supporting the result, and the limits of that evidence.
