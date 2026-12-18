@@ -1,0 +1,15 @@
+{
+  "earlier_namespace_control": "ok",
+  "workspace_pair": {
+    "original": {
+      "plain": "ok",
+      "readonly": "ok",
+      "workspace": "mkdir_agents_erofs"
+    },
+    "staged": {
+      "plain": "ok",
+      "readonly": "ok",
+      "workspace": "ok"
+    }
+  }
+}

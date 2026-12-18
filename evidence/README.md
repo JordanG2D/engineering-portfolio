@@ -7,6 +7,31 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 | Durable Policy Workflow | [Pinned source](https://github.com/JordanG2D/durable-policy-workflow/tree/5b45b36b62f98b12cd91cbbf7315299b40b74551) and [five-job CI run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43368582541) at documentation head `7a963f525452200880826336ac967353e0dc9689` | Recorded tests and Compose smoke passed within the supplied environments |
 | AWS deployment | [First run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43336057606), [second run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43348718597), [recovery record](https://github.com/JordanG2D/durable-policy-workflow/pull/8) and [alarm capture](https://github.com/JordanG2D/durable-policy-workflow/blob/5b45b36b62f98b12cd91cbbf7315299b40b74551/docs/evidence/aws-run-43348718597-dlq-alarm.jpg) | Live smoke passed. Automated teardown failed. Runtime teardown was verified after manual recovery |
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
+| Codex CLI sandbox | [Test scripts](../reproductions/codex-read-only/README.md) and [five layouts](../projects/codex-read-only-workspace.md#the-error-followed-the-missing-directory) | An empty directory at each protected path allowed a non-writing command to start on a read-only Git mount |
+
+## Codex on read-only Git mounts
+
+On December 18, 2026, Gen 2 Dynamics ran the published driver and probe in an offline, disposable Linux guest. A separate review matched both script hashes to the guest inputs and checked the recorded results and teardown.
+
+| Check | Recorded observation |
+| --- | --- |
+| Stable executable | [Codex CLI 0.179.0](https://github.com/openai/codex/releases/tag/rust-v0.179.0), Linux x86_64 musl. The release archive matched the published SHA-256. |
+| Guest | Linux 6.8.0-71-generic, rootless Podman 5.7.0, runc 1.4.0, cgroup v2, VFS storage. The VM had two virtual CPUs, 6 GiB RAM and no network adapter. |
+| Five containers | Each ran as UID 10001 with a read-only root and Git mount, no effective capabilities, no new privileges, seccomp filtering, 4 GiB memory, zero swap allowance and a 256-process limit. The outer probe reported `runc (unconfined)` under AppArmor. |
+| Controls | All 15 passed across five layouts. The plain shell and `:read-only` each printed the marker five times. The independent Bubblewrap namespace check exited successfully five times. |
+| Workspace | With only `.git` present, startup failed at `.agents`. With all three additional empty directories present, the command printed the marker. Each of three single omissions moved the failure to the omitted path. |
+| Earlier comparisons | CLI 0.178.0-alpha.5 and 0.179.0-alpha.5.1 both failed at `.agents` in the original layout and passed in the fully staged layout. A separate Docker configuration stopped at namespace creation. |
+| Verification and cleanup | Twelve offline tests passed with simulated engine calls. Earlier guest setup attempts stopped before the experiment. After correcting guest initialization, the final run removed the test containers and image and powered down cleanly. |
+
+The test used synthetic Git data, an empty disposable home and no credentials or model calls. It measures sandbox startup under these conditions. It cannot establish production confinement or a general difference between container engines. The [reproduction guide](../reproductions/codex-read-only/README.md) specifies the local image requirements. The image and raw guest logs remain private.
+
+| Input | SHA-256 |
+| --- | --- |
+| `codex-x86_64-unknown-linux-musl.tar.gz` | `8b465d21c85547983e2b4c789f5c05075b746fcff7cd67455b65481c78c93e74` |
+| Extracted Codex executable | `edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316` |
+| Bubblewrap executable | `523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6` |
+
+[Case study and contribution](../projects/codex-read-only-workspace.md#contribution-and-limits)
 
 ## Single-node K3s
 
