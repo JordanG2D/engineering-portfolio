@@ -9,6 +9,12 @@ The portfolio is maintained by Joshua Jordan. Update it when a project reaches a
 - Tie each result to the tested revision or dated artifact, execution boundary, fixtures, checks and outcome. Record failed gates and manual recovery even when the underlying deployment or test succeeded.
 - Link source and CI at immutable revisions or to a specific run. For a proprietary project, link a sanitized portfolio summary. Mark proposed work and future learning goals as such.
 
+## Open-source contribution standard
+
+- Keep external-project contributions distinct from G2D-owned public projects. Record the contribution, dated evidence, attribution and a direct upstream issue or PR link once published.
+- Distinguish a reproduced finding, submitted report, proposed patch and accepted upstream change; use the upstream record for current disposition. Link the case study and reproduction materials in both directions where applicable.
+- Verify each reuse license at its applicable path. Do not apply a repository-wide license or expand a scoped grant without founder authorization.
+
 ## Publication review
 
 - Check relative paths, anchors, and public evidence URLs from the reader's perspective. Verify that external evidence remains available without private repository access.
