@@ -10,6 +10,7 @@ Founder and systems architect at Gen 2 Dynamics. My work covers distributed work
 | [Nexus](projects/nexus-governance.md) | Take a scoped research approval through real provider backtests, review and evidence replay. | Sanitized live execution and offline packet summary |
 | [Platform Automation Lab](projects/platform-automation-lab.md) | Qualify an OCI release through OKD, Ansible reconciliation, scoped Rundeck execution and digest recovery. | December 1 integrated qualification, four passing CI jobs |
 | [Single-node K3s](projects/single-node-k3s.md) | Distinguish a network block from a failed probe, then verify concurrent Jobs and deterministic replay. | Matched ingress and egress checks, four shards and a byte-identical replay |
+| [Codex on read-only Git mounts](projects/codex-read-only-workspace.md) | Trace a failed shell startup to the sandbox’s handling of missing metadata directories. | Controlled Podman comparison, three single-directory checks and a stable CLI test |
 
 Start with [Durable Policy Workflow](projects/durable-policy-workflow.md) for code and tests or [AWS Deployment Qualification](projects/aws-deployment-qualification.md) for a deployment investigation that includes both the passing smoke test and the teardown failure.
 
