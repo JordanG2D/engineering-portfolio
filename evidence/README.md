@@ -80,6 +80,14 @@ A separate comparison combined 14 response messages with 11 HTTP statuses and th
 
 Six failures were checked separately, serially, on the clean baseline and on the revised candidate. Four reproduced on both sides, in the relay watcher, Terminal marker, package signing and machine-image detection tests. Both sign-in cases passed on both sides in isolation. A separate probe showed the environment could listen on localhost TCP but refused Unix socket listeners. This explains the socket error in the baseline run. It does not explain every failure.
 
+### Submission checks for [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825)
+
+On the [December 24 PR base](https://github.com/dreamshiftdev/dreamshift/commit/78675a932eef30ec9a5ab6664711a928d35ca0f1), adding the test alone produced one failure in 11 tests. The classifier returned `quota` for 402 requested tokens. Applying the correction brought the same file to 11/11 passing.
+
+GitHub’s test merge (`f307e92695ed`) combined that base with [the submitted commit](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90). In local runs, the same 76 focused tests passed in each of the default and server modes. Type checking and the build passed. Replaying the 12 fixtures changed only the two incidental 402 counts. The earlier full-suite and server smoke runs remained unresolved.
+
+At submission, [CI](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975648) and the [private data scan](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975586) required maintainer approval to start. The local results above are independent of those workflows.
+
 The experiment measured the retry and fallback decisions. No live provider, timed scheduler run or account switch was involved.
 
 [Case study and attribution](../projects/dreamshift-retry-classification.md) · [Upstream report #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) · [Confirmation and invitation](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026519498)

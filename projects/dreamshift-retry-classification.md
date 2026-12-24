@@ -54,10 +54,10 @@ G2D filed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695)
 
 [YuvrajVerma09arch independently reproduced the failure](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026206055) and proposed [a separate fix in #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750). The [upstream review of #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750#pullrequestreview-6493395765) recognized G2D’s earlier claim and held that PR to give G2D until December 27 to submit.
 
-**Status on December 24** — Dreamshift confirmed the report. [G2D’s correction](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90) is available on the contributor fork. No upstream pull request from G2D has been opened yet.
+**Submitted December 24, 2026.** G2D opened [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825) with the original correction and regression test and [linked it from the issue](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8027440477). At submission the defect was confirmed, the PR was open and review of the correction was pending. The PR tracks the current disposition.
 
 ## Attribution
 
-Joshua Jordan selected the scope, approved the narrow correction and authorized the report and publication of the patch. OpenAI Codex traced the implementation, assisted with the original implementation and tests, ran the qualification checks and drafted the report.
+Joshua Jordan selected the scope, reviewed the diff, tried the before-and-after classifier in an interactive reviewer and authorized submission. OpenAI Codex traced the failure, implemented the patch and tests, ran qualification and prepared and submitted the contribution under Jordan’s direction.
 
 [Open-source contributions](../README.md#open-source-contributions)
