@@ -86,7 +86,15 @@ On the [December 24 PR base](https://github.com/dreamshiftdev/dreamshift/commit/
 
 GitHub’s test merge (`f307e92695ed`) combined that base with [the submitted commit](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90). In local runs, the same 76 focused tests passed in each of the default and server modes. Type checking and the build passed. Replaying the 12 fixtures changed only the two incidental 402 counts. The earlier full-suite and server smoke runs remained unresolved.
 
-At submission, [CI](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975648) and the [private data scan](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975586) required maintainer approval to start. The local results above are independent of those workflows.
+At submission, [CI](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975648) and the [private data scan](https://github.com/dreamshiftdev/dreamshift/actions/runs/51616975586) required maintainer approval to start. Both workflows later passed on the original submission.
+
+### December 24 review revision
+
+[Dreamshift’s review](https://github.com/dreamshiftdev/dreamshift/pull/7825#pullrequestreview-6498390378) asked for one short test and removal of the two special cases for payment text inside a 429. The [revised commit](https://github.com/JordanG2D/dreamshift/commit/3d96f78ec7a74d3f2c6bf30d3b3aa21c4d65a1fb) keeps the retry decision tied to quota wording. Across 12 synthetic responses, four decisions changed from [upstream `4978535a`](https://github.com/dreamshiftdev/dreamshift/commit/4978535a05a302ebab072479ab122c7bf66ebb42). Two contained 402 tokens requested or used. The other two contained only “Upstream HTTP 402” or “402 Payment Required” under status 429. Those were synthetic controls with no provider trace. All four kept the 75-second first retry. An actual 402 response still took the quota path.
+
+On that upstream revision, the test alone failed for 402 requested tokens. With the fix, 77/77 focused tests passed in each mode on Linux. Type checking, build, platform parity and fixed-wait checks passed. All 28 additional tests for fallback, scheduled retries and streaming passed.
+
+Full local runs on the [unchanged fork base](https://github.com/dreamshiftdev/dreamshift/commit/432e7ffa6b7b320f5e20d65a05d15592b135037e) and revised head both recorded 113 failures, 37 cancellations and 16 skips. The failure diagnostics matched by test name, source location and error category. The pass count rose from 7,960 to 7,961 with the added regression. The comparison found no new local failures. We did not establish the cause of every failure. See [G2D’s reply](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8040643547) and the [current checks](https://github.com/dreamshiftdev/dreamshift/pull/7825/checks).
 
 The experiment measured the retry and fallback decisions. No live provider, timed scheduler run or account switch was involved.
 

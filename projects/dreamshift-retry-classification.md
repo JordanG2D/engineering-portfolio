@@ -40,9 +40,9 @@ The middle line prints `402 quota null`. The other two print `transient 75` afte
 
 ## Correction and regression test
 
-[The patch](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90) separates the two places Dreamshift looks for quota signals. When only text is available, a bare 402 can still identify a payment error. When the HTTP status is 429, the classifier requires more evidence. It still recognizes `HTTP 402`, `402 Payment Required`, and quota, credit or budget wording. An actual HTTP 402 still takes the quota path.
+The [revised correction](https://github.com/JordanG2D/dreamshift/commit/3d96f78ec7a74d3f2c6bf30d3b3aa21c4d65a1fb) distinguishes a known HTTP 429 from an error that arrives as text alone. With a 429, Dreamshift looks for evidence such as exhausted quota, credit or budget wording. The number 402 alone no longer changes that decision. An actual HTTP 402 still takes the quota path. When the only evidence is text, the classifier still recognizes a bare 402.
 
-The regression test checks that all three counts preserve 75,000 milliseconds of retry metadata and produce a first retry delay of 75 seconds. For this transient failure, a subscription change becomes eligible only after retries. With the patch, the example above prints `transient 75` for all three counts. The [qualification record](../evidence/README.md#dreamshift-retry-classification) shows which of 12 simulated responses changed the decision.
+The regression test varies the requested count across 401, 402 and 403. Each result must be transient with a first retry in 75 seconds. A separate [12-response experiment](../evidence/README.md#dreamshift-retry-classification) checked retry timing and when a subscription change becomes eligible.
 
 ## Why this matters for automation
 
@@ -54,10 +54,10 @@ G2D filed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695)
 
 [YuvrajVerma09arch independently reproduced the failure](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026206055) and proposed [a separate fix in #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750). The [upstream review of #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750#pullrequestreview-6493395765) recognized G2D’s earlier claim and held that PR to give G2D until December 27 to submit.
 
-**Submitted December 24, 2026.** G2D opened [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825) with the original correction and regression test and [linked it from the issue](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8027440477). At submission the defect was confirmed, the PR was open and review of the correction was pending. The PR tracks the current disposition.
+**Submitted December 24, 2026.** G2D opened [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825) with the original correction and regression test and [linked it from the issue](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8027440477). The [upstream review](https://github.com/dreamshiftdev/dreamshift/pull/7825#pullrequestreview-6498390378) selected G2D’s PR for continued work and requested a narrower change. G2D removed two special cases for payment phrases inside a 429 response, kept one regression test and [reported the results](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8040643547). The revision is awaiting review.
 
 ## Attribution
 
-Joshua Jordan selected the scope, reviewed the diff, tried the before-and-after classifier in an interactive reviewer and authorized submission. OpenAI Codex traced the failure, implemented the patch and tests, ran qualification and prepared and submitted the contribution under Jordan’s direction.
+Joshua Jordan selected the scope, personally reviewed and tried the original correction, authorized submission and approved the revision. OpenAI Codex traced the failure, implemented and tested both versions, and prepared and submitted the changes under Jordan’s direction.
 
 [Open-source contributions](../README.md#open-source-contributions)
