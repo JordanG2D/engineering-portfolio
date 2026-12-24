@@ -2,13 +2,15 @@
 
 **Joshua Jordan · Gen 2 Dynamics · December 23–24, 2026**
 
-In an offline test, a simulated provider returned HTTP 429 and asked Dreamshift’s native agent loop to wait 75 seconds. At 401 requested tokens, the first retry was due in 75 seconds. Requesting 402 tokens removed the retry. Requesting 403 restored it.
+On December 24, 2026, **Dreamshift merged [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825)** into `master`. The [TypeScript fix and regression test](https://github.com/dreamshiftdev/dreamshift/commit/a1e79946bc726e1a47bdf4c0285eda00f09bb5b8) closed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695).
 
-| Requested tokens | Classification | First retry |
+In an offline test, a simulated provider returned HTTP 429 and asked Dreamshift’s agent to wait 75 seconds. Changing just the requested token count from 401 to 402 made the agent treat a temporary rate limit as exhausted quota. With the fix, all three counts preserve the requested delay.
+
+| Requested tokens | First retry before the fix | First retry with the fix |
 | ---: | --- | --- |
-| 401 | Transient | 75 seconds |
-| 402 | Quota exhausted | None |
-| 403 | Transient | 75 seconds |
+| 401 | 75 seconds | 75 seconds |
+| 402 | **No retry** | **75 seconds** |
+| 403 | 75 seconds | 75 seconds |
 
 ## What changed the decision
 
@@ -40,7 +42,7 @@ The middle line prints `402 quota null`. The other two print `transient 75` afte
 
 ## Correction and regression test
 
-The [revised correction](https://github.com/JordanG2D/dreamshift/commit/3d96f78ec7a74d3f2c6bf30d3b3aa21c4d65a1fb) distinguishes a known HTTP 429 from an error that arrives as text alone. With a 429, Dreamshift looks for evidence such as exhausted quota, credit or budget wording. The number 402 alone no longer changes that decision. An actual HTTP 402 still takes the quota path. When the only evidence is text, the classifier still recognizes a bare 402.
+The [merged fix](https://github.com/dreamshiftdev/dreamshift/commit/a1e79946bc726e1a47bdf4c0285eda00f09bb5b8) distinguishes a known HTTP 429 from an error that arrives as text alone. With a 429, Dreamshift looks for evidence such as exhausted quota, credit or budget wording. The number 402 alone no longer changes that decision. An actual HTTP 402 still takes the quota path. When the only evidence is text, the classifier still recognizes a bare 402.
 
 The regression test varies the requested count across 401, 402 and 403. Each result must be transient with a first retry in 75 seconds. A separate [12-response experiment](../evidence/README.md#dreamshift-retry-classification) checked retry timing and when a subscription change becomes eligible.
 
@@ -50,14 +52,16 @@ For a worker supervisor, the difference between “wait” and “change subscri
 
 ## Independent confirmation and contribution
 
-G2D filed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) on December 23, 2026 (US Central time), with a reproduction and an offer to submit the prepared correction. On December 24, [Janik Sauerbier confirmed the defect on master](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026519498) and invited G2D to submit its original patch.
+G2D filed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) on December 23, 2026 (US Central time), with a reproduction and an offer to submit the prepared correction. On December 24, [Dreamshift confirmed the defect on master](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026519498) and invited G2D to submit its original patch.
 
 [YuvrajVerma09arch independently reproduced the failure](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026206055) and proposed [a separate fix in #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750). The [upstream review of #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750#pullrequestreview-6493395765) recognized G2D’s earlier claim and held that PR to give G2D until December 27 to submit.
 
-**Submitted December 24, 2026.** G2D opened [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825) with the original correction and regression test and [linked it from the issue](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8027440477). The [upstream review](https://github.com/dreamshiftdev/dreamshift/pull/7825#pullrequestreview-6498390378) selected G2D’s PR for continued work and requested a narrower change. G2D removed two special cases for payment phrases inside a 429 response, kept one regression test and [reported the results](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8040643547). The revision is awaiting review.
+G2D opened [PR #7825](https://github.com/dreamshiftdev/dreamshift/pull/7825) with the original correction and regression test and [linked it from the issue](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8027440477). The [upstream review](https://github.com/dreamshiftdev/dreamshift/pull/7825#pullrequestreview-6498390378) selected G2D’s PR for continued work and requested a narrower change. G2D removed two special cases for payment phrases inside a 429 response, kept one regression test and [reported the results](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8040643547).
+
+After [approval](https://github.com/dreamshiftdev/dreamshift/pull/7825#pullrequestreview-6499204665), a cancelled check blocked the merge. I [flagged two scans on the same commit](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8041449821) and asked the team to requeue it. Dreamshift [confirmed the cancellation was a duplicate](https://github.com/dreamshiftdev/dreamshift/pull/7825#issuecomment-8041645070) and requeued the reviewed commit without another code change.
 
 ## Attribution
 
-Joshua Jordan selected the scope, personally reviewed and tried the original correction, authorized submission and approved the revision. OpenAI Codex traced the failure, implemented and tested both versions, and prepared and submitted the changes under Jordan’s direction.
+I set the scope, personally compared the original classifier’s behavior before and after the fix, and approved the narrower revision. OpenAI Codex traced the failure, implemented and tested both versions, and prepared and submitted the changes under my direction.
 
 [Open-source contributions](../README.md#open-source-contributions)
