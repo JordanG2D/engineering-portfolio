@@ -9,6 +9,7 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
 | Codex CLI sandbox | [Test scripts](../reproductions/codex-read-only/README.md) and [five layouts](../projects/codex-read-only-workspace.md#the-error-followed-the-missing-directory) | An empty directory at each protected path allowed a non-writing command to start on a read-only Git mount |
 | Dreamshift agent loop | [Reproduction](../projects/dreamshift-retry-classification.md#reproduce-the-decision) and [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) | A token count of 402 suppressed a 75-second retry on the tested revision |
+| bind-dyndb-ldap v11.11 | [Test procedure](../projects/bind-dyndb-ldap-replacement.md#reproduce-the-comparison) and [observation CSV](bind-dyndb-ldap-observations.csv) | Cleanup removed a same-name replacement after BIND had committed it |
 
 ## Codex on read-only Git mounts
 
@@ -46,6 +47,23 @@ On December 23, 2026, the investigation used [Dreamshift 0.6.5](https://github.c
 | Limits | No live provider, timed scheduler run or account switch. The full repository suite and type check remain unverified. |
 
 [Case study and attribution](../projects/dreamshift-retry-classification.md) · [Upstream report #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695)
+
+## bind-dyndb-ldap replacement
+
+On December 24, 2026 (UTC), three runs used the unmodified v11.11 plugin. The fourth added logging at cleanup selection and after commit. The table shows the A records for `alias` in BIND. Time zero is the first dump in which the in-place update to `edit` appeared. Other records could still change.
+
+| Run | At time zero | First follow-up | Second follow-up | After restart |
+| --- | --- | --- | --- | --- |
+| 1 | New pair | Absent at +1.075 s | Absent at +5.121 s | New pair |
+| 2 | Absent | Absent at +1.032 s | Absent at +5.109 s | New pair |
+| 3 | Absent | Absent at +1.216 s | Absent at +5.268 s | New pair |
+| Instrumented | Old address | Absent at +1.049 s | Absent at +5.210 s | New pair |
+
+In all eight follow-up samples, LDAP held the new pair for both `alias` and `edit`. The zone retained `edit`, the connected replacement `online` and the unchanged `ns`. The deleted name `gone` was absent. The [observation CSV](bind-dyndb-ldap-observations.csv) lists the synthetic addresses. `unsampled` means no LDAP read at that instant. `absent` means the sampled zone lacked the A record.
+
+**Test boundary.** The packaged BIND build stopped at interface initialization in isolation. We built BIND 9.16.50 without automatic route monitoring and used zone dumps with no DNS listener. All 48 C and header files under `src/` in plugin revision `75b13ab330f3016de55839e9009c9b80bd3db1f7` matched the [AlmaLinux release archive](https://sources.almalinux.org/73251b2d57a1be41317bea9da4eb3204c1d808c0) byte for byte. The comparison covers plugin source only. We could not qualify the packaged BIND and plugin together. We did not test the BIND 9.18.33 configuration in #258.
+
+[Case study and attribution](../projects/bind-dyndb-ldap-replacement.md) · [Reproduction steps](../projects/bind-dyndb-ldap-replacement.md#reproduce-the-comparison) · [Existing issue #258](https://codeberg.org/freeipa/bind-dyndb-ldap/issues/258)
 
 ## Single-node K3s
 
