@@ -8,6 +8,7 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 | AWS deployment | [First run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43336057606), [second run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43348718597), [recovery record](https://github.com/JordanG2D/durable-policy-workflow/pull/8) and [alarm capture](https://github.com/JordanG2D/durable-policy-workflow/blob/5b45b36b62f98b12cd91cbbf7315299b40b74551/docs/evidence/aws-run-43348718597-dlq-alarm.jpg) | Live smoke passed. Automated teardown failed. Runtime teardown was verified after manual recovery |
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
 | Codex CLI sandbox | [Test scripts](../reproductions/codex-read-only/README.md) and [five layouts](../projects/codex-read-only-workspace.md#the-error-followed-the-missing-directory) | An empty directory at each protected path allowed a non-writing command to start on a read-only Git mount |
+| Dreamshift agent loop | [Reproduction](../projects/dreamshift-retry-classification.md#reproduce-the-decision) and [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) | A token count of 402 suppressed a 75-second retry on the tested revision |
 
 ## Codex on read-only Git mounts
 
@@ -32,6 +33,19 @@ The test used synthetic Git data, an empty disposable home and no credentials or
 | Bubblewrap executable | `523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6` |
 
 [Case study and contribution](../projects/codex-read-only-workspace.md#contribution-and-limits)
+
+## Dreamshift retry classification
+
+On December 23, 2026, the investigation used [Dreamshift 0.6.5](https://github.com/dreamshiftdev/dreamshift/blob/6f5c59a434e9fbb759115672503011809a2a4053/package.json), Node.js 24.24.0 and Debian 13. A fake HTTP provider supplied responses to the [native loop](https://github.com/dreamshiftdev/dreamshift/blob/6f5c59a434e9fbb759115672503011809a2a4053/server/agentloop.ts#L211-L233). The test passed the resulting status, body and parsed delay to the [same classifier the runner calls](https://github.com/dreamshiftdev/dreamshift/blob/6f5c59a434e9fbb759115672503011809a2a4053/server/runner.ts#L4574-L4590).
+
+| Check | Recorded observation |
+| --- | --- |
+| Original behavior | With HTTP 429 and a 75-second delay, requested counts of 401 and 403 kept the retry. A count of 402 removed it. Reporting 402 tokens already used had the same effect. |
+| Local candidate | Across 12 fixtures, only the two incidental counts of 402 changed. Both regained delays of 75, 75 and 90 seconds over three retries. Actual HTTP 402 and explicit payment errors retained their quota classification. |
+| Regression | The added test failed against the original classifier. With the candidate, all 10 selected tests passed. An unrelated localization test required React and was excluded. |
+| Limits | No live provider, timed scheduler run or account switch. The full repository suite and type check remain unverified. |
+
+[Case study and attribution](../projects/dreamshift-retry-classification.md) · [Upstream report #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695)
 
 ## Single-node K3s
 

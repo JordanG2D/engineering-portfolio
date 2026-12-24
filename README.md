@@ -21,6 +21,7 @@ External-project contributions are tracked separately from G2D's own public engi
 | External project | G2D contribution | Evidence and upstream status |
 | --- | --- | --- |
 | [OpenAI Codex](https://github.com/openai/codex) | Reproduced a Linux `:workspace` sandbox startup failure on an externally read-only Git mount. Isolated the effect of each missing protected directory and reproduced it in a separate clean guest. | [Case study](projects/codex-read-only-workspace.md) · [Reproduction scripts](reproductions/codex-read-only/README.md) · [Qualification evidence](evidence/README.md#codex-on-read-only-git-mounts) · [Upstream issue #69241](https://github.com/openai/codex/issues/69241) (reported December 18, 2026; open at publication, see the issue for current status) |
+| [Dreamshift](https://github.com/dreamshiftdev/dreamshift) | Traced a skipped retry to a token count misread as a payment error in an HTTP 429 response. | [Case study and reproduction](projects/dreamshift-retry-classification.md) · [Qualification evidence](evidence/README.md#dreamshift-retry-classification) · [Upstream issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) (reported December 23, 2026) |
 
 Investigation credited to Joshua Jordan and Gen 2 Dynamics, with AI-assisted implementation and verification. A submitted finding is not an accepted upstream fix.
 
