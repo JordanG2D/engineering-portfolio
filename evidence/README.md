@@ -8,6 +8,7 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 | AWS deployment | [First run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43336057606), [second run](https://github.com/JordanG2D/durable-policy-workflow/actions/runs/43348718597), [recovery record](https://github.com/JordanG2D/durable-policy-workflow/pull/8) and [alarm capture](https://github.com/JordanG2D/durable-policy-workflow/blob/5b45b36b62f98b12cd91cbbf7315299b40b74551/docs/evidence/aws-run-43348718597-dlq-alarm.jpg) | Live smoke passed. Automated teardown failed. Runtime teardown was verified after manual recovery |
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
 | Codex CLI sandbox | [Test scripts](../reproductions/codex-read-only/README.md) and [five layouts](../projects/codex-read-only-workspace.md#the-error-followed-the-missing-directory) | An empty directory at each protected path allowed a non-writing command to start on a read-only Git mount |
+| Codex CLI execution and installer | [Two release comparisons](#codex-cli-qualification) · [Reproduction scripts](../reproductions/codex-cli/README.md) | Six pairs had matching JSON despite different tool outcomes. The reuse check accepted seven directory substitutions. |
 | Dreamshift agent loop | [Reproduction](../projects/dreamshift-retry-classification.md#reproduce-the-decision) and [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) | A token count of 402 suppressed a 75-second retry on the tested revision |
 | bind-dyndb-ldap v11.11 | [Test procedure](../projects/bind-dyndb-ldap-replacement.md#reproduce-the-comparison) and [observation CSV](bind-dyndb-ldap-observations.csv) | Cleanup removed a same-name replacement after BIND had committed it |
 
@@ -34,6 +35,23 @@ The test used synthetic Git data, an empty disposable home and no credentials or
 | Bubblewrap executable | `523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6` |
 
 [Case study and contribution](../projects/codex-read-only-workspace.md#contribution-and-limits)
+
+## Codex CLI qualification
+
+On December 24, 2026, G2D checked the official 0.180.0 and 0.164.0-alpha.11.1 Linux x86_64 musl archives against their published SHA-256 values. The public scripts reproduced the recorded 22 runtime rows and 32 package checks in disposable extractions on Debian 13.7.
+
+| Independent observation | 0.180.0 | 0.164.0-alpha.11.1 |
+| --- | ---: | ---: |
+| Identical normalized JSON for successful and permission-denied calls | 3/3 pairs | 3/3 pairs |
+| Events in each paired run | 8 | 6 |
+| Invalid directory substitutions accepted by the 0.180.0 reuse check | 4 | 3 |
+| Local regular-file and execute check agreed with each release’s builder | 18/18 | 14/14 |
+
+The loopback service observed the actual arithmetic result or the launch error, then returned the same final text. A separate synthetic test used the Nexus V3 report schema with 0.180.0. The CLI preserved a scripted `completed` or `blocked` response for the same denied launch. No live model or production worker was involved.
+
+**Limits and recovery.** Project instruction loading initially failed when Bubblewrap could not open a route socket before the first request. The empty test project used `project_doc_max_bytes=0` and retained the read-only sandbox. The older CLI rejected the newer web-search flag, so both tests disabled web search through configuration. The Unix tests exercised package validation and local changes to the reuse check. No installation, deployment or upstream fix was tested.
+
+[Case study and attribution](../projects/codex-cli-qualification.md) · [Runtime observations](../reproductions/codex-cli/runtime.csv) · [Installer matrix](../reproductions/codex-cli/layout.csv) · [Comment on #64358](https://github.com/openai/codex/issues/64358#issuecomment-8025165101) · [Issue #70494](https://github.com/openai/codex/issues/70494)
 
 ## Dreamshift retry classification
 
