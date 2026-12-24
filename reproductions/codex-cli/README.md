@@ -39,7 +39,9 @@ python3 -IB layout.py stable/scripts stable.tar.zst alpha/scripts alpha.tar.zst 
 diff -u layout.csv observed-layout.csv
 ```
 
-[The script](layout.py) isolates the version and completeness functions from the stable Unix installer. It runs the CLI version check and each release’s native package validator. A local copy of the shell condition requires both `-f` and `-x`. The full installer never runs.
+[The script](layout.py) isolates the version and completeness functions from the stable Unix installer. It runs the CLI version check and each release’s native package validator. A local copy of the shell condition requires both `-f` and `-x`. This script stops at the predicate.
+
+For the [follow-up](../../evidence/README.md#codex-cli-qualification), G2D used [the installer’s own offline fixture](https://github.com/openai/codex/blob/1c48bf80c58773e3fd012667fa450b66cd5092c0/scripts/install/test_install_sh.py#L1092-L1305). To check for the same failure, install a pinned release in a fresh temporary home with the fixture’s fake download service. Replace only the selected link or file with a searchable directory. Clear the request log, repeat the same release, and check the archive request count and resulting path type alongside the exit status. For a repaired installation, repeat once more to check that no additional archive is needed. Use only disposable copies.
 
 In [the 32 recorded rows](layout.csv), filter for `condition=directory`. In each such row the builder rejected the path, the original installer accepted it, and the modified condition rejected it. Every other row agreed. A zero exit means the script reproduced these observations. For a smaller example using a shell stub, see [#70494](https://github.com/openai/codex/issues/70494).
 

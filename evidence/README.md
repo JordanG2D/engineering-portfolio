@@ -49,7 +49,19 @@ On December 24, 2026, G2D checked the official 0.180.0 and 0.164.0-alpha.11.1 Li
 
 The loopback service observed the actual arithmetic result or the launch error, then returned the same final text. A separate synthetic test used the Nexus V3 report schema with 0.180.0. The CLI preserved a scripted `completed` or `blocked` response for the same denied launch. No live model or production worker was involved.
 
-**Limits and recovery.** Project instruction loading initially failed when Bubblewrap could not open a route socket before the first request. The empty test project used `project_doc_max_bytes=0` and retained the read-only sandbox. The older CLI rejected the newer web-search flag, so both tests disabled web search through configuration. The Unix tests exercised package validation and local changes to the reuse check. No installation, deployment or upstream fix was tested.
+**Limits and recovery.** Project instruction loading initially failed when Bubblewrap could not open a route socket before the first request. The empty test project used `project_doc_max_bytes=0` and retained the read-only sandbox. The older CLI rejected the newer web-search flag, so both tests disabled web search through configuration. The initial Unix comparison exercised the reuse check directly. The follow-up below tested installation in disposable directories.
+
+### Unix installer follow-up
+
+After [community feedback](https://github.com/openai/codex/issues/70494#issuecomment-8027273488), we ran the [installer at `1c48bf80`](https://github.com/openai/codex/blob/1c48bf80c58773e3fd012667fa450b66cd5092c0/scripts/install/install.sh) through its own test harness on Linux x86_64. We supplied verified GitHub release archives locally. Each row starts with a working installation, followed by a mode 0700 directory substituted for one path.
+
+| Release | Path | Baseline rerun | Local candidate rerun |
+| --- | --- | --- | --- |
+| [0.180.0](https://github.com/openai/codex/releases/tag/rust-v0.180.0) | `bin/codex-code-mode-host` | Exit 0, no archive requested, directory retained | One archive requested, executable restored |
+| 0.180.0 | `codex` | Exit 0, no archive requested, directory retained | One archive requested, link to `bin/codex` restored |
+| [0.131.0](https://github.com/openai/codex/releases/tag/rust-v0.131.0) | `codex-resources/rg` | Exit 0, no archive requested, directory retained | One archive requested, `rg --version` succeeded |
+
+[G2D reported these results on #70494](https://github.com/openai/codex/issues/70494#issuecomment-8040858955). All 28 existing installer and package layout tests passed on both trees. The 0.128.0 legacy archive lacks the required Linux `bwrap` file. Both trees rejected it. The Darwin branch was simulated on Linux. No native macOS, production deployment or upstream acceptance is claimed.
 
 [Case study and attribution](../projects/codex-cli-qualification.md) · [Runtime observations](../reproductions/codex-cli/runtime.csv) · [Installer matrix](../reproductions/codex-cli/layout.csv) · [Comment on #64358](https://github.com/openai/codex/issues/64358#issuecomment-8025165101) · [Issue #70494](https://github.com/openai/codex/issues/70494)
 
