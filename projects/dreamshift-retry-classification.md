@@ -1,6 +1,6 @@
 # Why requesting 402 tokens stopped a retry
 
-**Joshua Jordan · Gen 2 Dynamics · December 23, 2026**
+**Joshua Jordan · Gen 2 Dynamics · December 23–24, 2026**
 
 In an offline test, a simulated provider returned HTTP 429 and asked Dreamshift’s native agent loop to wait 75 seconds. At 401 requested tokens, the first retry was due in 75 seconds. Requesting 402 tokens removed the retry. Requesting 403 restored it.
 
@@ -38,12 +38,26 @@ JS
 
 The middle line prints `402 quota null`. The other two print `transient 75` after the count. The test holds the status, provider delay, error code and retry budget constant.
 
-## Contribution and limits
+## Correction and regression test
 
-Joshua Jordan selected the scope, approved the narrow correction and authorized the upstream report. OpenAI Codex traced the implementation, wrote the local candidate and tests, ran the synthetic checks and drafted the report.
+[The patch](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90) separates the two places Dreamshift looks for quota signals. When only text is available, a bare 402 can still identify a payment error. When the HTTP status is 429, the classifier requires more evidence. It still recognizes `HTTP 402`, `402 Payment Required`, and quota, credit or budget wording. An actual HTTP 402 still takes the quota path.
 
-The candidate keeps explicit payment errors and genuine quota signals while treating an incidental number in a 429 body as insufficient evidence of exhaustion. The [qualification record](../evidence/README.md#dreamshift-retry-classification) covers both the original failure and the local correction.
+The regression test checks that all three counts preserve 75,000 milliseconds of retry metadata and produce a first retry delay of 75 seconds. For this transient failure, a subscription change becomes eligible only after retries. With the patch, the example above prints `transient 75` for all three counts. The [qualification record](../evidence/README.md#dreamshift-retry-classification) shows which of 12 simulated responses changed the decision.
 
-[Issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) was filed on December 23, 2026 (US Central time). The contribution at publication was a reproducible bug report. The patch remained local. See the issue for current disposition.
+## Why this matters for automation
+
+For a worker supervisor, the difference between “wait” and “change subscriptions” determines which account may handle the next attempt. The useful regression check follows the decision through to the retry delay and the point at which a switch becomes eligible. Testing the label alone would miss a lost delay.
+
+## Independent confirmation and contribution
+
+G2D filed [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) on December 23, 2026 (US Central time), with a reproduction and an offer to submit the prepared correction. On December 24, [Janik Sauerbier confirmed the defect on master](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026519498) and invited G2D to submit its original patch.
+
+[YuvrajVerma09arch independently reproduced the failure](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026206055) and proposed [a separate fix in #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750). The [upstream review of #7750](https://github.com/dreamshiftdev/dreamshift/pull/7750#pullrequestreview-6493395765) recognized G2D’s earlier claim and held that PR to give G2D until December 27 to submit.
+
+**Status on December 24** — Dreamshift confirmed the report. [G2D’s correction](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90) is available on the contributor fork. No upstream pull request from G2D has been opened yet.
+
+## Attribution
+
+Joshua Jordan selected the scope, approved the narrow correction and authorized the report and publication of the patch. OpenAI Codex traced the implementation, assisted with the original implementation and tests, ran the qualification checks and drafted the report.
 
 [Open-source contributions](../README.md#open-source-contributions)

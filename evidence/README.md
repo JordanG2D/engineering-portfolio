@@ -9,7 +9,7 @@ Each record identifies the tested subject, boundary, observation and limits. Pub
 | Platform Automation Lab | [Tested source](https://github.com/JordanG2D/platform-automation-lab/tree/8b89201bea187c4dab8feffc4dd227e1b8a41949), [qualification record](https://github.com/JordanG2D/platform-automation-lab/blob/55bc56697425226e0ba33f9457620f36b8fe32e0/docs/qualification.md) and [run 18](https://github.com/JordanG2D/platform-automation-lab/actions/runs/46696211655) | Four jobs passed; integrated OKD Route, Ansible, authorization, Rundeck and recovery checks passed in hosted lab |
 | Codex CLI sandbox | [Test scripts](../reproductions/codex-read-only/README.md) and [five layouts](../projects/codex-read-only-workspace.md#the-error-followed-the-missing-directory) | An empty directory at each protected path allowed a non-writing command to start on a read-only Git mount |
 | Codex CLI execution and installer | [Two release comparisons](#codex-cli-qualification) · [Reproduction scripts](../reproductions/codex-cli/README.md) | Six pairs had matching JSON despite different tool outcomes. The reuse check accepted seven directory substitutions. |
-| Dreamshift agent loop | [Reproduction](../projects/dreamshift-retry-classification.md#reproduce-the-decision) and [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) | A token count of 402 suppressed a 75-second retry on the tested revision |
+| Dreamshift agent loop | [Reproduction](../projects/dreamshift-retry-classification.md#reproduce-the-decision) and [issue #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) | A token count of 402 suppressed a 75-second retry. The [candidate correction](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90) restored it. |
 | bind-dyndb-ldap v11.11 | [Test procedure](../projects/bind-dyndb-ldap-replacement.md#reproduce-the-comparison) and [observation CSV](bind-dyndb-ldap-observations.csv) | Cleanup removed a same-name replacement after BIND had committed it |
 
 ## Codex on read-only Git mounts
@@ -61,10 +61,28 @@ On December 23, 2026, the investigation used [Dreamshift 0.6.5](https://github.c
 | --- | --- |
 | Original behavior | With HTTP 429 and a 75-second delay, requested counts of 401 and 403 kept the retry. A count of 402 removed it. Reporting 402 tokens already used had the same effect. |
 | Local candidate | Across 12 fixtures, only the two incidental counts of 402 changed. Both regained delays of 75, 75 and 90 seconds over three retries. Actual HTTP 402 and explicit payment errors retained their quota classification. |
-| Regression | The added test failed against the original classifier. With the candidate, all 10 selected tests passed. An unrelated localization test required React and was excluded. |
-| Limits | No live provider, timed scheduler run or account switch. The full repository suite and type check remain unverified. |
+| December 23 regression | The added test failed against the original classifier. With the candidate, all 10 selected tests passed. An unrelated localization test required React and was excluded. |
 
-[Case study and attribution](../projects/dreamshift-retry-classification.md) · [Upstream report #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695)
+### December 24 recheck
+
+The original patch applied unchanged to [`61bd9ae8`](https://github.com/dreamshiftdev/dreamshift/tree/61bd9ae846e1c8d6f84590ae73814e44cb155292). Both target files matched the December 23 source byte for byte. Replaying all 12 scenarios against that revision reproduced the original results on both the baseline and the candidate.
+
+| Check | Result |
+| --- | --- |
+| Unmodified source | 67/67 tests passed across `turnfailure`, `acpturnfailure` and `agentloop`. |
+| Regression test added without the fix | 10/11 tests passed in `turnfailure.test.ts`. Only the new regression failed. The 402-token response returned `quota` instead of `transient`. |
+| Corrected classifier | 68/68 tests passed across the same three files, including localization. The 402-token cases moved from immediate fallback eligibility to fallback only after retries. |
+| Repository checks | Type checking, the build, dependency license checks, design checks and the platform parity check passed. Both full-suite runs encountered failures. No clean full-suite result is claimed. |
+
+The next master commit changed teammate messages and their tests. On [that revision](https://github.com/dreamshiftdev/dreamshift/commit/432e7ffa6b7b320f5e20d65a05d15592b135037e), the same regression failed before the correction. With [the same patch](https://github.com/JordanG2D/dreamshift/commit/400a6be50880be5e2ebba0457e97a1f1fba63b90), all 75 focused tests passed in each of default and server mode, including the teammate-message tests. Both runs used the same Linux host.
+
+A separate comparison combined 14 response messages with 11 HTTP statuses and three delay inputs (absent, 75,000 ms and 75,001 ms). Of 462 combinations, only six changed the decision. Those were the two incidental 402 token counts under HTTP 429 at each delay. The text-only classifier kept its original behavior across all 14 messages.
+
+Six failures were checked separately, serially, on the clean baseline and on the revised candidate. Four reproduced on both sides, in the relay watcher, Terminal marker, package signing and machine-image detection tests. Both sign-in cases passed on both sides in isolation. A separate probe showed the environment could listen on localhost TCP but refused Unix socket listeners. This explains the socket error in the baseline run. It does not explain every failure.
+
+The experiment measured the retry and fallback decisions. No live provider, timed scheduler run or account switch was involved.
+
+[Case study and attribution](../projects/dreamshift-retry-classification.md) · [Upstream report #7695](https://github.com/dreamshiftdev/dreamshift/issues/7695) · [Confirmation and invitation](https://github.com/dreamshiftdev/dreamshift/issues/7695#issuecomment-8026519498)
 
 ## bind-dyndb-ldap replacement
 
